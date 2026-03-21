@@ -126,6 +126,44 @@ function FilterBar({
   );
 }
 
+type EmptyTopicsStateProps = {
+  onClear: () => void;
+};
+
+function EmptyTopicsState({ onClear }: EmptyTopicsStateProps) {
+  return (
+    <article className="panel rounded-3xl p-6 lg:col-span-2">
+      <div className="mx-auto flex max-w-md flex-col items-center text-center">
+        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-[var(--line)] bg-white/85 text-[var(--muted)]">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            className="h-7 w-7"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+          >
+            <circle cx="11" cy="11" r="6.5" />
+            <path d="m16 16 4.5 4.5" />
+            <path d="M8 11h6" />
+          </svg>
+        </div>
+        <p className="text-base font-semibold text-[var(--ink)]">No topics match your filters</p>
+        <p className="mt-2 text-sm text-[var(--muted)]">
+          Try broadening category or search terms, then refresh the list.
+        </p>
+        <button
+          type="button"
+          onClick={onClear}
+          className="mt-5 rounded-full bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-[var(--primary-ink)] transition hover:brightness-105"
+        >
+          Clear all filters
+        </button>
+      </div>
+    </article>
+  );
+}
+
 export default function Home() {
   const [data, setData] = useState<HotTopicsPageData>(MOCK_HOT_TOPICS_PAGE_DATA);
   const [mode, setMode] = useState<"mock" | "backend">("mock");
@@ -215,6 +253,13 @@ export default function Home() {
 
     return matchCategory && matchSearch;
   });
+
+  const clearFilters = () => {
+    setFilters({
+      category: "",
+      search: "",
+    });
+  };
 
   return (
     <div className="app-shell">
@@ -314,12 +359,7 @@ export default function Home() {
             categories={categories}
             filters={filters}
             onFiltersChange={setFilters}
-            onClear={() =>
-              setFilters({
-                category: "",
-                search: "",
-              })
-            }
+            onClear={clearFilters}
           />
 
           <div className="grid gap-4 lg:grid-cols-2">
@@ -361,13 +401,7 @@ export default function Home() {
                 </ul>
               </article>
             ))}
-            {filteredTopics.length === 0 ? (
-              <article className="panel rounded-3xl p-6 lg:col-span-2">
-                <p className="text-sm text-[var(--muted)]">
-                  No topics match the current filters. Try clearing category or search.
-                </p>
-              </article>
-            ) : null}
+            {filteredTopics.length === 0 ? <EmptyTopicsState onClear={clearFilters} /> : null}
           </div>
         </section>
 

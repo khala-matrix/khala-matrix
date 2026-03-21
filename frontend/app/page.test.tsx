@@ -88,4 +88,21 @@ describe("Home page", () => {
       );
     });
   });
+
+  it("shows an empty state and clears all filters when no topics match", async () => {
+    await renderHomePage();
+
+    fireEvent.change(screen.getByLabelText(/search/i), {
+      target: { value: "topic-that-does-not-exist" },
+    });
+
+    expect(screen.getByText("No topics match your filters")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /clear all filters/i })).toBeInTheDocument();
+    expect(screen.queryByText(/multi-agent orchestration/i)).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /clear all filters/i }));
+
+    expect(screen.getByText(/multi-agent orchestration/i)).toBeInTheDocument();
+    expect(screen.getByText(/on-device inference stacks/i)).toBeInTheDocument();
+  });
 });
