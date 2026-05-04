@@ -80,6 +80,9 @@ func main() {
 	handler.RegisterWebhookRoutes(api, db, hub)
 	handler.RegisterGatewayRoutes(api, oc)
 
+	watchlists := app.Group("/api/watchlists")
+	handler.RegisterWatchlistRoutes(watchlists, db)
+
 	app.Get("/healthz", func(c *fiber.Ctx) error {
 		return c.JSON(fiber.Map{"status": "ok"})
 	})
