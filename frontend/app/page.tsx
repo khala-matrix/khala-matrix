@@ -3,7 +3,12 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { MOCK_HOT_TOPICS_PAGE_DATA } from "@/lib/hot-topics/mock-data";
+import {
+  deleteWatchlistItem,
+  patchWatchlistItem,
+} from "@/lib/hot-topics/load-watchlists";
 import { HotTopicsPageData, Topic } from "@/lib/hot-topics/types";
+import { WatchlistItem } from "./watchlist-item";
 
 const FILTERS_STORAGE_KEY = "hot-topics-filters";
 const PAGE_DATA_ENDPOINT = "/api/v1/hot-topics/page-data";
@@ -128,6 +133,9 @@ function FilterBar({
 
 export default function Home() {
   const [data, setData] = useState<HotTopicsPageData>(MOCK_HOT_TOPICS_PAGE_DATA);
+  const [watchlistItems, setWatchlistItems] = useState<string[]>(
+    MOCK_HOT_TOPICS_PAGE_DATA.watchlist,
+  );
   const [mode, setMode] = useState<"mock" | "backend">("mock");
   const [filters, setFilters] = useState<TopicFilters>({
     category: "",
@@ -201,6 +209,10 @@ export default function Home() {
     }
   }, [filters, isFiltersHydrated]);
 
+  useEffect(() => {
+    setWatchlistItems(data.watchlist);
+  }, [data.watchlist]);
+
   const categories = useMemo(
     () => Array.from(new Set(data.topics.map((topic) => topic.category))),
     [data.topics],
@@ -215,6 +227,29 @@ export default function Home() {
 
     return matchCategory && matchSearch;
   });
+
+  const handleWatchlistRename = async (currentName: string, nextName: string) => {
+    try {
+      await patchWatchlistItem({
+        currentName,
+        nextName,
+      });
+      setWatchlistItems((items) =>
+        items.map((item) => (item === currentName ? nextName : item)),
+      );
+    } catch (error) {
+      console.warn("Unable to rename watchlist item.", error);
+    }
+  };
+
+  const handleWatchlistDelete = async (name: string) => {
+    try {
+      await deleteWatchlistItem(name);
+      setWatchlistItems((items) => items.filter((item) => item !== name));
+    } catch (error) {
+      console.warn("Unable to delete watchlist item.", error);
+    }
+  };
 
   return (
     <div className="app-shell">
@@ -392,10 +427,13 @@ export default function Home() {
             </p>
 
             <ul className="mt-5 space-y-2">
-              {data.watchlist.map((item) => (
-                <li key={item} className="rounded-xl border border-[var(--line)] bg-white/85 px-3 py-2 text-sm text-[var(--muted)]">
-                  {item}
-                </li>
+              {watchlistItems.map((item) => (
+                <WatchlistItem
+                  key={item}
+                  item={item}
+                  onRename={handleWatchlistRename}
+                  onDelete={handleWatchlistDelete}
+                />
               ))}
             </ul>
 
